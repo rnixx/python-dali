@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 from setuptools import setup
-import unittest
 
 
 def readme():
@@ -10,7 +9,7 @@ def readme():
 
 setup(
     name='python-dali',
-    version='0.6.dev0',
+    version='0.5.1',
     description='Interface to DALI lighting systems',
     long_description=readme(),
     author='Stephen Early',
