@@ -1,10 +1,3 @@
-import struct
-
-_bad_init_data = TypeError(
-    "data must be a sequence of integers all in the range 0..255 "
-    "or an integer")
-
-
 class Frame:
     """A DALI frame.
 
@@ -31,14 +24,7 @@ class Frame:
         if isinstance(data, int):
             self._data = data
         else:
-            d = 0
-            for b in data:
-                if not isinstance(b, int):
-                    raise _bad_init_data
-                if b < 0 or b > 255:
-                    raise _bad_init_data
-                d = (d << 8) | b
-            self._data = d
+            self._data = int.from_bytes(data, 'big')
         if self._data < 0:
             raise ValueError(
                 "Initial data must not be negative")
@@ -170,15 +156,7 @@ class Frame:
         long, the first element in the sequence contains fewer than 8
         bits.
         """
-        remaining = len(self)
-        l = []
-        d = self._data
-        while remaining > 0:
-            l.append(d & 0xff)
-            d = d >> 8
-            remaining = remaining - 8
-        l.reverse()
-        return l
+        return list(self.pack)
 
     @property
     def pack(self):
@@ -187,23 +165,21 @@ class Frame:
         If the frame is not an exact multiple of 8 bits long, the
         first byte in the string will contain fewer than 8 bits.
         """
-        s = self.as_byte_sequence
-        return struct.pack("B" * len(s), *s)
+        return self._data.to_bytes(
+            (len(self) // 8) + (1 if len(self) % 8 else 0),
+            'big')
 
     def pack_len(self, l):
         """The contents of the frame represented as a fixed length byte string.
 
         The least significant bit of the frame is aligned to the end
-        of the byte string.  The start of the byte string is padded with zeroes.
+        of the byte string.  The start of the byte string is padded
+        with zeroes.
 
-        If the frame will not fit in the byte string, raises ValueError.
+        If the frame will not fit in the byte string, raises
+        OverflowError.
         """
-        s = self.as_byte_sequence
-        if len(s) > l:
-            raise ValueError("Frame length {} will not fit in {} bytes".format(
-                len(self), l))
-        s = [0] * (l - len(s)) + s
-        return struct.pack("B" * l, *s)
+        return self._data.to_bytes(l, 'big')
 
     def __str__(self):
         return "{}({},{})".format(self.__class__.__name__, len(self),
