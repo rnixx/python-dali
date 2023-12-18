@@ -10,6 +10,21 @@ from dali import command
 from dali.gear.general import _StandardCommand
 
 
+def tc_kelvin_mirek(val: int) -> int:
+    """
+    Convert Correlated Color Temperature (CCT) between Kelvin and Mirek
+
+    When the input is in Kelvin, this function returns the value in Mirek,
+    and vice versa.
+
+    >>> tc_kelvin_mirek(6300)
+    158
+    >>> tc_kelvin_mirek(250)
+    4000
+    """
+    return int(1000000 / val)
+
+
 class QueryColourValueDTR(IntEnum):
     """
     Enum of all values from Part 209 Table 11 "Query Colour Value". See
@@ -172,6 +187,7 @@ class CopyReportToTemporary(_ColourCommand):
 
 
 class StoreTYPrimaryN(_ColourCommand):
+    sendtwice = True
     uses_dtr0 = True
     uses_dtr1 = True
     uses_dtr2 = True
@@ -179,11 +195,24 @@ class StoreTYPrimaryN(_ColourCommand):
 
 
 class StoreXYCoordinatePrimaryN(_ColourCommand):
+    sendtwice = True
     uses_dtr2 = True
     _cmdval = 241
 
 
+class StoreColourTemperatureTcLimitDTR2(IntEnum):
+    """
+    Valid DTR2 values for the StoreColourTemperatureTcLimit command
+    """
+
+    TcCoolest = 0
+    TcWarmest = 1
+    TcPhysicalCoolest = 2
+    TcPhysicalWarmest = 3
+
+
 class StoreColourTemperatureTcLimit(_ColourCommand):
+    sendtwice = True
     uses_dtr0 = True
     uses_dtr1 = True
     uses_dtr2 = True
@@ -191,11 +220,13 @@ class StoreColourTemperatureTcLimit(_ColourCommand):
 
 
 class StoreGearFeaturesStatus(_ColourCommand):
+    sendtwice = True
     uses_dtr0 = True
     _cmdval = 243
 
 
 class AssignColourToLinkedChannel(_ColourCommand):
+    sendtwice = True
     uses_dtr0 = True
     _cmdval = 245
 
