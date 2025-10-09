@@ -21,7 +21,9 @@ This library has been written with reference to the following documents:
 - IEC 62386-201:2009 (fluorescent lamps)
 - IEC 62386-202:2009 (self-contained emergency lighting)
 - IEC 62386-205:2009 (supply voltage controller for incandescent lamps)
+- IEC 62386-206:2009 (conversion from digital signal into DC voltage)
 - IEC 62386-207:2009 (LED modules)
+- IEC 62386-209:2012 (colour control)
 - IEC 62386-301:2017 (particular requirements for push button input devices)
 - IEC 62386-303:2017 (particular requirements for occupancy sensor input devices)
 
@@ -85,6 +87,8 @@ Library structure
 
     - ``serial`` - asyncio-based driver for Lunatone LUBA RS232 interfaces
 
+    - ``atxled`` - Driver for ATX LED SERIAL DALI HAT
+
   - ``exceptions`` - DALI related exceptions
 
   - ``frame`` - Forward and backward frames; stable
@@ -127,11 +131,19 @@ Contributors
 
 - Sean Lanigan, Wallace Building Systems Pty Ltd
 
+- Markus Becker
+
+- Jan Kundrát
+
+- Olivier Pieters
+
+- David Russell
+
 
 Copyright
 ---------
 
-python-dali is Copyright (C) 2013–2022 Stephen Early <steve@assorted.org.uk>
+python-dali is Copyright (C) 2013–2024 Stephen Early <steve@assorted.org.uk>
 and other contributors.
 
 It is distributed under the terms of the GNU Lesser General Public

@@ -6,8 +6,8 @@ from dali.address import GearShort, GearBroadcast, \
     DeviceShort, DeviceBroadcast, InstanceNumber
 import dali.gear.general as gg
 import dali.device.general as dg
-from dali.gear import emergency
-from dali.gear import led
+import dali.device.sequences as ds
+from dali.gear import emergency, led, converter
 from dali.sequences import QueryDeviceTypes, DALISequenceError
 from dali.driver.hid import tridonic, hasseb
 from dali.memory import *
@@ -47,6 +47,17 @@ async def scan_control_gear(d):
             print(f" -E- battery charge: {r}")
             r = await d.send(emergency.QueryRatedDuration(addr))
             print(f" -E- rated duration: {r} * 2")
+        if 5 in device_types:
+            r = await d.send(converter.QueryConverterFeatures(addr))
+            print(f" -0-10V- {r}")
+            r = await d.send(converter.QueryConverterStatus(addr))
+            print(f" -0-10V- {r}")
+            r = await d.send(converter.QueryFailureStatus(addr))
+            print(f" -0-10V- {r}")
+            r = await d.send(converter.QueryDimmingCurve(addr))
+            print(f" -0-10V- dimming curve: {r.raw_value.as_integer}")
+            r = await d.send(converter.QueryOutputLevel(addr))
+            print(f" -0-10V- output level: {r}")
         if 6 in device_types:
             r = await d.send(led.QueryGearType(addr))
             print(f" -LED- {r}")
@@ -85,9 +96,9 @@ async def scan_control_devices(d):
         for instance in (InstanceNumber(x) for x in range(instances.value)):
             print(f" -{instance}- enabled: {await d.send(dg.QueryInstanceEnabled(addr, instance))}")
             print(f" -{instance}- type: {await d.send(dg.QueryInstanceType(addr, instance))}")
-            print(f" -{instance}- resolution: {await d.send(dg.QueryResolution(addr, instance))}")
-            print(f" -{instance}- value: {await d.send(dg.QueryInputValue(addr, instance))}")
-            # XXX read remaining bytes of value
+            resolution = await d.send(dg.QueryResolution(addr, instance))
+            print(f" -{instance}- resolution: {resolution}")
+            print(f" -{instance}- value: {await d.run_sequence(ds.query_input_value(addr, instance, resolution.value))}")
             print(f" -{instance}- feature type: {await d.send(dg.QueryFeatureType(addr, instance))}")
         #for b in (info.BANK_0, oem.BANK_1):
         #    try:
